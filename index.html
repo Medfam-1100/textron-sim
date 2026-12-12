@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Textron — Simulator de Investiții, Amortizare și Rentabilitate</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            900: '#0f172a',
+                            800: '#1e293b',
+                        },
+                        clinical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* Custom range slider styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 9999px;
+            background: #e2e8f0;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #0284c7;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        input[type="range"].green-slider::-webkit-slider-thumb {
+            background: #10b981;
+        }
+        /* Tooltip */
+        .tooltip-trigger:hover .tooltip-content {
+            display: block;
+        }
+        /* Print styles for clean executive PDF export */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                font-size: 11px !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .card-elevated {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                break-inside: avoid;
+            }
+            .print-break-before {
+                page-break-before: always;
+            }
+            header {
+                background: #0f172a !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            canvas {
+                max-width: 100% !important;
+                max-height: 280px !important;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- HEADER -->
+    <header class="bg-navy-900 text-white border-b border-slate-800 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-sky-900/30 via-teal-900/20 to-emerald-900/30 pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-sky-900/40 shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Textron</h1>
+                            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                MEDFAM Hackathon · Provocarea 11
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300">Simulator de Investiții, Amortizare, Rentabilitate (ROI) &amp; Tranziție Verde pentru Cabinete CMI / SRL</p>
+                    </div>
+                </div>
+
+                <!-- Header Quick Actions -->
+                <div class="flex items-center gap-2 no-print">
+                    <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                        </svg>
+                        Export CSV
+                    </button>
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                        </svg>
+                        Printează / PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- GLOBAL SIMULATION CONTROLS BAR -->
+    <div class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- Navigation Tabs -->
+                <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl" aria-label="Secțiuni">
+                    <button id="tab-btn-simulator" onclick="switchTab('simulator')" class="px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition">
+                        1. Simulator &amp; Configurator
+                    </button>
+                    <button id="tab-btn-compare" onclick="switchTab('compare')" class="px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition">
+                        2. Comparație Scenarii
+                    </button>
+                    <button id="tab-btn-projection" onclick="switchTab('projection')" class="px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition">
+                        3. Proiecție Anuală &amp; Scadențar
+                    </button>
+                </nav>
+
+                <!-- Global Params -->
+                <div class="flex flex-wrap items-center gap-3 text-xs">
+                    <!-- Horizon -->
+                    <div class="flex items-center gap-1.5">
+                        <label for="global-horizon" class="font-medium text-slate-600">Orizont:</label>
+                        <select id="global-horizon" onchange="updateGlobalSetting('horizonYears', Number(this.value))" class="rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 font-semibold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <option value="3">3 ani (36 luni)</option>
+                            <option value="5" selected>5 ani (60 luni)</option>
+                            <option value="7">7 ani (84 luni)</option>
+                            <option value="10">10 ani (120 luni)</option>
+                        </select>
+                    </div>
+
+                    <!-- WACC -->
+                    <div class="flex items-center gap-1.5">
+                        <label for="global-wacc" class="font-medium text-slate-600" title="Rata de actualizare (WACC / inflație) folosită pentru calculul VAN">Actualizare:</label>
+                        <div class="relative w-16">
+                            <input id="global-wacc" type="number" step="0.5" min="0" max="30" value="8" oninput="updateGlobalSetting('waccPct', sanitizeNum(this.value))" class="w-full rounded-lg border border-slate-300 bg-slate-50 pl-2 pr-5 py-1 font-semibold text-slate-800 tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <span class="absolute right-2 top-1 text-slate-400 font-medium">%</span>
+                        </div>
+                    </div>
+
+                    <!-- EUR Rate -->
+                    <div class="hidden xl:flex items-center gap-1.5">
+                        <label for="global-eur" class="font-medium text-slate-600">Curs EUR:</label>
+                        <input id="global-eur" type="number" step="0.01" min="1" max="10" value="4.98" oninput="updateGlobalSetting('eurRate', Math.max(1, sanitizeNum(this.value)))" class="w-16 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 font-semibold text-slate-800 tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+
+                    <!-- Tax Toggle -->
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg hover:bg-slate-100 transition" title="Include impozit pe venit/profit de 10% (sistem real CMI), reflectând deductibilitatea amortizării, dobânzii și cheltuielilor operaționale.">
+                        <input id="global-tax" type="checkbox" onchange="updateGlobalSetting('includeTax', this.checked)" class="rounded text-sky-600 focus:ring-sky-500">
+                        <span class="font-medium text-slate-700">Impozit 10%</span>
+                    </label>
+
+                    <!-- Fiscal Note Tooltip -->
+                    <div class="relative tooltip-trigger">
+                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-medium cursor-help">
+                            <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                            </svg>
+                            Notă TVA CMI
+                        </span>
+                        <div class="tooltip-content hidden absolute right-0 mt-2 w-72 p-3 rounded-xl bg-navy-900 text-slate-100 text-xs shadow-xl border border-slate-700 z-50 leading-relaxed">
+                            <p class="font-semibold text-amber-300 mb-1">Regim TVA Cabinete Medicale</p>
+                            Cabinetele medicale (CMI) sunt scutite de TVA fără drept de deducere (art. 292 Cod Fiscal). Introduceți prețurile de achiziție și consumabilele <strong>cu TVA inclus</strong> pentru un calcul real al fluxului de numerar.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 1: SIMULATOR & CONFIGURATOR                                      -->
+        <!-- ===================================================================== -->
+        <section id="view-simulator" class="space-y-6">
+            <!-- Scenario Selector Bar -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm card-elevated no-print">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2" id="scenario-pills">
+                        <!-- Rendered dynamically -->
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Add from Template Dropdown -->
+                        <div class="relative">
+                            <button onclick="toggleTemplateMenu()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                </svg>
+                                Adaugă din șablon
+                            </button>
+                            <div id="template-menu" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40">
+                                <div class="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Șabloane rapide CMI</div>
+                                <button onclick="addFromTemplate('cardio')" class="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-start gap-2">
+                                    <span class="mt-0.5 text-sky-600">●</span>
+                                    <div>
+                                        <div class="font-semibold text-slate-800">Pachet Cardio (EKG 12 + Holter + Spirometru)</div>
+                                        <div class="text-slate-500">28.000 RON · 70 proc/lună · 85 RON/proc</div>
+                                    </div>
+                                </button>
+                                <button onclick="addFromTemplate('heatpump')" class="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-start gap-2">
+                                    <span class="mt-0.5 text-emerald-600">●</span>
+                                    <div>
+                                        <div class="font-semibold text-slate-800">Pompă de Căldură + Tâmplărie Low-E (Verde)</div>
+                                        <div class="text-slate-500">55.000 RON · Economii 1.150 RON/lună · ESG</div>
+                                    </div>
+                                </button>
+                                <div class="border-t border-slate-100 my-1"></div>
+                                <button onclick="addFromTemplate('custom')" class="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex items-center gap-2 font-semibold text-slate-700">
+                                    <span>＋</span> Scenariu Personalizat (Gol)
+                                </button>
+                            </div>
+                        </div>
+
+                        <button onclick="duplicateActiveScenario()" class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Duplică scenariul activ">
+                            Duplică
+                        </button>
+                        <button onclick="requestDeleteScenario()" class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition" title="Șterge scenariul activ">
+                            Șterge
+                        </button>
+                        <button onclick="requestResetDemo()" class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium rounded-lg bg-white hover:bg-slate-50 text-slate-500 border border-slate-200 transition" title="Resetează datele demo">
+                            Reset demo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two-Column Layout: Inputs Left, Live Dashboard Right -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- LEFT COLUMN: INPUT CARDS (5 cols) -->
+                <div class="lg:col-span-5 space-y-4">
+                    <!-- Card 1: Date generale & Costuri inițiale -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm card-elevated">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-xs font-bold">1</span>
+                                Date Generale &amp; Costuri Inițiale
+                            </h2>
+                            <span id="badge-category" class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full"></span>
+                        </div>
+
+                        <div class="space-y-3.5 text-xs">
+                            <div>
+                                <label class="block font-medium text-slate-600 mb-1">Denumire investiție / scenariu</label>
+                                <input id="inp-name" type="text" oninput="updateField('name', this.value)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block font-medium text-slate-600 mb-1">Categorie</label>
+                                    <select id="inp-category" onchange="updateField('category', this.value)" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-medium text-slate-800 bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                        <option value="medical">Echipament Medical</option>
+                                        <option value="green">Investiție Verde / ESG</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-medium text-slate-600 mb-1">Amortizare fiscală (ani)</label>
+                                    <input id="inp-depYears" type="number" min="1" max="30" oninput="updateField('depreciationYears', Math.max(1, sanitizeNum(this.value)))" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-900 tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block font-medium text-slate-600 mb-1">Preț achiziție (incl. TVA, RON)</label>
+                                    <input id="inp-purchasePrice" type="number" step="500" min="0" oninput="updateField('purchasePrice', sanitizeNum(this.value))" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-900 tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block font-medium text-slate-600 mb-1">Formare / Instalare (RON)</label>
+                                    <input id="inp-trainingCost" type="number" step="100" min="0" oninput="updateField('trainingCost', sanitizeNum(this.value))" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-900 tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block font-medium text-slate-600 mb-1">Service, calibrare &amp; verificare metrologică (RON / an)</label>
+                                <input id="inp-annualService" type="number" step="100" min="0" oninput="updateField('annualService', sanitizeNum(this.value))" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-900 tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Finanțare & Granturi -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm card-elevated">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold">2</span>
+                                Finanțare Bancară &amp; Granturi
+                            </h2>
+                        </div>
+
+                        <div class="space-y-3.5 text-xs">
+                            <div>
+                                <label class="block font-medium text-slate-600 mb-1">Tip finanțare</label>
+                                <select id="inp-financingType" onchange="handleFinancingTypeChange(this.value)" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-medium text-slate-800 bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                    <option value="self">Fonduri proprii (100%)</option>
+                                    <option value="bank">Credit bancar / Leasing</option>
+                                    <option value="green_credit">Credit Verde (dobândă preferențială)</option>
+                                </select>
+                            </div>
+
+                            <!-- Grant slider -->
+                            <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label class="font-semibold text-emerald-900">Grant nerambursabil (PNRR / AFM / Fonduri UE)</label>
+                                    <span id="lbl-grantPct" class="font-bold text-emerald-700 tabular-nums">0%</span>
+                                </div>
+                                <input id="inp-grantPct" type="range" min="0" max="85" step="5" oninput="updateField('grantPct', sanitizeNum(this.value))" class="w-full green-slider">
+                                <div class="flex justify-between text-[11px] text-emerald-700 mt-1 tabular-nums">
+                                    <span>0%</span>
+                                    <span id="lbl-grantAmount">Valoare grant: 0 RON</span>
+                                    <span>85%</span>
+                                </div>
+                            </div>
+
+                            <!-- Loan details (shown when financed) -->
+                            <div id="loan-fields" class="space-y-3 pt-1">
+                                <div class="grid grid-cols-3 gap-2.5">
+                                    <div>
+                                        <label class="block font-medium text-slate-600 mb-1">Avans (%)</label>
+                                        <input id="inp-downPaymentPct" type="number" min="0" max="95" step="5" oninput="updateField('downPaymentPct', Math.min(100, sanitizeNum(this.value)))" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-semibold text-slate-900 tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block font-medium text-slate-600 mb-1">DAE (%/an)</label>
+                                        <input id="inp-aprPct" type="number" min="0" max="30" step="0.5" oninput="updateField('aprPct', sanitizeNum(this.value))" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-semibold text-slate-900 tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block font-medium text-slate-600 mb-1">Perioadă (luni)</label>
+                                        <input id="inp-loanMonths" type="number" min="6" max="120" step="6" oninput="updateField('loanMonths', Math.max(1, sanitizeNum(this.value)))" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-semibold text-slate-900 tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                                    <div>
+                                        <div class="text-[11px] text-slate-500">Rată lunară estimată</div>
+                                        <div id="live-monthlyPmt" class="text-sm font-bold text-slate-900 tabular-nums">0 RON</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-[11px] text-slate-500">Dobândă totală credit</div>
+                                        <div id="live-totalInterest" class="text-sm font-bold text-rose-600 tabular-nums">0 RON</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Venituri & Economii -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm card-elevated">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold">3</span>
+                                Venituri Directe &amp; Economii Verzi
+                            </h2>
+                        </div>
+
+                        <div class="space-y-4 text-xs">
+                            <!-- Medical Revenues -->
+                            <div class="space-y-3 pb-3 border-b border-slate-100">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-sky-700">Venituri Servicii Medicale</div>
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label class="font-medium text-slate-600">Proceduri / teste pe lună</label>
+                                        <input id="inp-proceduresPerMonth" type="number" min="0" max="1000" oninput="updateField('proceduresPerMonth', sanitizeNum(this.value))" class="w-20 text-right rounded-lg border border-slate-300 px-2 py-1 font-bold text-slate-900 tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                    </div>
+                                    <input id="slider-proceduresPerMonth" type="range" min="0" max="300" step="5" oninput="updateField('proceduresPerMonth', sanitizeNum(this.value))" class="w-full">
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block font-medium text-slate-600 mb-1">Tarif mediu (RON / proc.)</label>
+                                        <input id="inp-pricePerProcedure" type="number" min="0" step="5" oninput="updateField('pricePerProcedure', sanitizeNum(this.value))" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-900 tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block font-medium text-slate-600 mb-1">Consumabile (RON / proc.)</label>
+                                        <input id="inp-consumablePerProcedure" type="number" min="0" step="1" oninput="updateField('consumablePerProcedure', sanitizeNum(this.value))" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-900 tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Green & Operational Savings -->
+                            <div class="space-y-3">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Eficiență Energetică &amp; Economii Operaționale</div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block font-medium text-slate-600 mb-1">Energie economisită (kWh/lună)</label>
+                                        <input id="inp-energySavedKwh" type="number" min="0" step="10" oninput="updateField('energySavedKwh', sanitizeNum(this.value))" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-900 tabular-nums focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block font-medium text-slate-600 mb-1">Tarif energie (RON / kWh)</label>
+                                        <input id="inp-energyPricePerKwh" type="number" min="0" step="0.05" oninput="updateField('energyPricePerKwh', sanitizeNum(this.value))" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-900 tabular-nums focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block font-medium text-slate-600 mb-1">Alte economii lunare (încălzire, hârtie, timp — RON/lună)</label>
+                                    <input id="inp-otherMonthlySavings" type="number" min="0" step="25" oninput="updateField('otherMonthlySavings', sanitizeNum(this.value))" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-900 tabular-nums focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: LIVE DASHBOARD (7 cols) -->
+                <div class="lg:col-span-7 space-y-5">
+
+                    <!-- 5 KPI Cards -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
+                        <!-- KPI 1: TCO -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm card-elevated">
+                            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">TCO Total (<span class="kpi-horizon">5</span> ani)</div>
+                            <div id="kpi-tco" class="text-lg font-extrabold text-slate-900 tabular-nums mt-1">0 RON</div>
+                            <div id="kpi-tco-eur" class="text-[11px] text-slate-400 tabular-nums mt-0.5">≈ 0 EUR</div>
+                        </div>
+
+                        <!-- KPI 2: Payback -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm card-elevated">
+                            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Recuperare (Payback)</div>
+                            <div id="kpi-payback" class="text-lg font-extrabold text-sky-700 tabular-nums mt-1">-</div>
+                            <div id="kpi-payback-sub" class="text-[11px] text-slate-400 mt-0.5">Cash-flow cumulat ≥ 0</div>
+                        </div>
+
+                        <!-- KPI 3: ROI -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm card-elevated">
+                            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">ROI Total</div>
+                            <div id="kpi-roi" class="text-lg font-extrabold text-emerald-600 tabular-nums mt-1">0%</div>
+                            <div id="kpi-roi-ann" class="text-[11px] text-slate-400 tabular-nums mt-0.5">0% / an</div>
+                        </div>
+
+                        <!-- KPI 4: Profit Net & VAN -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm card-elevated">
+                            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Profit Net &amp; VAN</div>
+                            <div id="kpi-profit" class="text-lg font-extrabold text-emerald-700 tabular-nums mt-1">0 RON</div>
+                            <div id="kpi-npv-irr" class="text-[11px] text-slate-500 tabular-nums mt-0.5">VAN: 0 · RIR: -</div>
+                        </div>
+
+                        <!-- KPI 5: Break-Even / ESG -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm card-elevated col-span-2 sm:col-span-1">
+                            <div id="kpi-fifth-label" class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Prag Rentabilitate</div>
+                            <div id="kpi-fifth-val" class="text-lg font-extrabold text-teal-700 tabular-nums mt-1">-</div>
+                            <div id="kpi-fifth-sub" class="text-[11px] text-slate-400 mt-0.5">-</div>
+                        </div>
+                    </div>
+
+                    <!-- Chart 1: Cumulative Cash Flow -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm card-elevated">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">Evoluția Fluxului de Numerar Cumulat (Lună cu Lună)</h3>
+                                <p class="text-xs text-slate-500">Momentul în care linia trece peste 0 RON reprezintă punctul de recuperare a investiției (Payback).</p>
+                            </div>
+                            <span id="chart-cf-badge" class="self-start sm:self-center px-2.5 py-1 text-xs font-semibold rounded-lg bg-sky-50 text-sky-700 border border-sky-200 tabular-nums"></span>
+                        </div>
+                        <div class="h-64 sm:h-72 relative">
+                            <canvas id="chart-cashflow"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 2 & Sensitivity Analysis Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- TCO Breakdown -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm card-elevated">
+                            <h3 class="text-sm font-bold text-slate-900 mb-1">Structura Costului Total (TCO)</h3>
+                            <p class="text-xs text-slate-500 mb-3">Defalcarea tuturor costurilor pe orizontul de analiză.</p>
+                            <div class="h-52 relative">
+                                <canvas id="chart-tco"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Sensitivity Analysis -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm card-elevated flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900 mb-1">Analiză de Sensibilitate (±20%)</h3>
+                                <p class="text-xs text-slate-500 mb-3">Impactul variației volumului de pacienți sau al economiilor energetice.</p>
+                            </div>
+                            <div id="sensitivity-grid" class="space-y-2.5">
+                                <!-- Rendered dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Methodology Accordion -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm card-elevated overflow-hidden">
+                        <button onclick="toggleMethodology()" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition">
+                            <span class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                                </svg>
+                                Transparență &amp; Metodologie de Calcul
+                            </span>
+                            <svg id="icon-methodology" class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                            </svg>
+                        </button>
+                        <div id="panel-methodology" class="hidden px-5 pb-4 pt-1 border-t border-slate-100 text-xs text-slate-600 space-y-2 leading-relaxed">
+                            <p><strong>TCO (Cost Total de Deținere):</strong> Achiziție netă (după grant) + Formare/Instalare + Dobândă totală plătită în orizont + Service cumulat + Consumabile cumulate (+ Impozit, dacă este activat).</p>
+                            <p><strong>Rată Credit (Anuitate):</strong> <code>P × [r(1+r)^n] / [(1+r)^n - 1]</code>, unde <code>r = DAE / 12</code>, iar <code>P</code> este suma finanțată după avans și grant.</p>
+                            <p><strong>Perioadă de Recuperare (Payback):</strong> Prima lună în care fluxul de numerar cumulat devine ≥ 0 (cu interpolare liniară pe fracțiune de lună).</p>
+                            <p><strong>ROI (%):</strong> <code>(Profit Net Cumulat / TCO Total) × 100</code>. Profitul Net Cumulat este soldul final al fluxului de numerar la sfârșitul orizontului ales.</p>
+                            <p><strong>VAN (NPV) &amp; RIR (IRR):</strong> Fluxurile lunare sunt actualizate la rata lunară echivalentă <code>(1 + WACC)^(1/12) - 1</code>. RIR reprezintă rata anualizată pentru care VAN = 0.</p>
+                            <p><strong>Impact Verde (CO₂):</strong> Factor mediu de emisie energie electrică România: <code>0,28 kg CO₂ / kWh</code>. Echivalent copaci maturi: <code>21 kg CO₂ / copac / an</code>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 2: COMPARAȚIE SCENARII (SIDE-BY-SIDE)                            -->
+        <!-- ===================================================================== -->
+        <section id="view-compare" class="hidden space-y-6">
+            <!-- Selection Checkboxes -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm card-elevated no-print">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Selectează scenariile pentru comparație</h2>
+                        <p class="text-xs text-slate-500">Compară echipamente medicale și investiții verzi pe același orizont de analiză.</p>
+                    </div>
+                    <div id="compare-checkboxes" class="flex flex-wrap items-center gap-2">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Automatic Decision Matrix Banner -->
+            <div id="decision-matrix" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Comparative Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm card-elevated">
+                    <h3 class="text-sm font-bold text-slate-900 mb-1">Cash-Flow Cumulat Suprapus (Lună cu Lună)</h3>
+                    <p class="text-xs text-slate-500 mb-3">Compară vizual viteza de recuperare și profitabilitatea totală.</p>
+                    <div class="h-72 relative">
+                        <canvas id="chart-compare-cf"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm card-elevated">
+                    <h3 class="text-sm font-bold text-slate-900 mb-1">Comparație TCO Defalcat vs. Venituri / Economii Totale</h3>
+                    <p class="text-xs text-slate-500 mb-3">Structura costurilor față de beneficiile brute generate pe orizont.</p>
+                    <div class="h-72 relative">
+                        <canvas id="chart-compare-tco"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Comparative Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm card-elevated overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Tabel Comparativ Detaliat</h3>
+                        <p class="text-xs text-slate-500">Cea mai bună valoare din fiecare indicator este evidențiată automat.</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse" id="compare-table">
+                        <!-- Rendered dynamically -->
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 3: PROIECȚIE ANUALĂ, SCADENȚAR & EXPORT                          -->
+        <!-- ===================================================================== -->
+        <section id="view-projection" class="hidden space-y-6">
+            <!-- Top Bar -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm card-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <label for="proj-scenario-select" class="text-xs font-bold text-slate-700">Scenariu analizat:</label>
+                    <select id="proj-scenario-select" onchange="setProjectionScenario(this.value)" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <!-- Rendered dynamically -->
+                    </select>
+                </div>
+                <div class="flex items-center gap-2 no-print">
+                    <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
+                        Descarcă Raport CSV (Excel)
+                    </button>
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-white shadow-sm transition">
+                        Printează / Salvează PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Annual Cash Flow Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm card-elevated overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200">
+                    <h3 class="text-sm font-bold text-slate-900">Proiecția Fluxului de Numerar pe Ani (RON)</h3>
+                    <p class="text-xs text-slate-500">Anul 0 reprezintă ieșirea inițială de numerar (avans / achiziție + formare).</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-right border-collapse tabular-nums" id="annual-table">
+                        <!-- Rendered dynamically -->
+                    </table>
+                </div>
+            </div>
+
+            <!-- Loan Amortization Schedule (Shown if financed) -->
+            <div id="loan-schedule-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm card-elevated overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Scadențarul Creditului</h3>
+                        <p id="loan-schedule-subtitle" class="text-xs text-slate-500">Defalcarea ratelor pe principal, dobândă și sold rămas.</p>
+                    </div>
+                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg no-print">
+                        <button id="sched-btn-annual" onclick="setScheduleMode('annual')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm">Rezumat Anual</button>
+                        <button id="sched-btn-monthly" onclick="setScheduleMode('monthly')" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600">Detaliu Lunar</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto max-h-96">
+                    <table class="w-full text-xs text-right border-collapse tabular-nums" id="loan-schedule-table">
+                        <!-- Rendered dynamically -->
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <strong>Textron</strong> · Dezvoltat pentru Carol Davila Hackathon (MEDFAM Hackathon – Provocarea 11) · Calculele au caracter orientativ pentru fundamentarea deciziilor de investiții în cabinetele de medicină de familie.
+        </div>
+    </footer>
+
+    <!-- IN-APP CONFIRMATION MODAL (No browser confirm/alert) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-sm w-full p-5">
+            <h3 id="modal-title" class="text-base font-bold text-slate-900 mb-1.5">Confirmare</h3>
+            <p id="modal-message" class="text-xs text-slate-600 mb-5 leading-relaxed"></p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal()" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Anulează</button>
+                <button id="modal-confirm-btn" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-500 text-white transition">Confirmă</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-navy-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2 no-print">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toast-msg">Salvat!</span>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT APPLICATION ENGINE                                             -->
+    <!-- ========================================================================= -->
+    <script>
+        // =========================================================================
+        // 1. DEFAULT DATA & TEMPLATES
+        // =========================================================================
+        const STORAGE_KEY = 'medinvest_sim_v1';
+        const CO2_FACTOR_RO = 0.28; // kg CO2 / kWh
+        const CO2_PER_TREE_YEAR = 21; // kg CO2 / copac matur / an
+
+        const CHART_COLORS = [
+            '#0284c7', // Clinical Blue
+            '#10b981', // Emerald Green
+            '#8b5cf6', // Violet
+            '#f59e0b', // Amber
+            '#e11d48', // Rose
+            '#0d9488'  // Teal
+        ];
+
+        function getDefaultScenarios() {
+            return [
+                {
+                    id: 'scen-ecograf',
+                    name: 'Ecograf 2D/Doppler Multidisciplinar',
+                    category: 'medical',
+                    purchasePrice: 65000,
+                    trainingCost: 4500,
+                    annualService: 2500,
+                    depreciationYears: 5,
+                    financingType: 'bank',
+                    grantPct: 0,
+                    downPaymentPct: 20,
+                    aprPct: 9.5,
+                    loanMonths: 36,
+                    proceduresPerMonth: 85,
+                    pricePerProcedure: 120,
+                    consumablePerProcedure: 8,
+                    energySavedKwh: 0,
+                    energyPricePerKwh: 1.30,
+                    otherMonthlySavings: 0
+                },
+                {
+                    id: 'scen-poct',
+                    name: 'Analizor POCT (CRP, HbA1c, Lipidic)',
+                    category: 'medical',
+                    purchasePrice: 22000,
+                    trainingCost: 1000,
+                    annualService: 1800,
+                    depreciationYears: 5,
+                    financingType: 'self',
+                    grantPct: 0,
+                    downPaymentPct: 100,
+                    aprPct: 0,
+                    loanMonths: 36,
+                    proceduresPerMonth: 110,
+                    pricePerProcedure: 65,
+                    consumablePerProcedure: 28,
+                    energySavedKwh: 0,
+                    energyPricePerKwh: 1.30,
+                    otherMonthlySavings: 0
+                },
+                {
+                    id: 'scen-verde',
+                    name: 'Pachet Verde: Fotovoltaic 6 kWp + LED + Termostate Smart',
+                    category: 'green',
+                    purchasePrice: 34000,
+                    trainingCost: 1500,
+                    annualService: 500,
+                    depreciationYears: 10,
+                    financingType: 'green_credit',
+                    grantPct: 0,
+                    downPaymentPct: 20,
+                    aprPct: 6.5,
+                    loanMonths: 36,
+                    proceduresPerMonth: 0,
+                    pricePerProcedure: 0,
+                    consumablePerProcedure: 0,
+                    energySavedKwh: 580,
+                    energyPricePerKwh: 1.30,
+                    otherMonthlySavings: 150
+                }
+            ];
+        }
+
+        const TEMPLATES = {
+            cardio: {
+                name: 'Pachet Cardio (EKG 12 + Holter + Spirometru)',
+                category: 'medical',
+                purchasePrice: 28000,
+                trainingCost: 1500,
+                annualService: 1400,
+                depreciationYears: 5,
+                financingType: 'self',
+                grantPct: 0,
+                downPaymentPct: 100,
+                aprPct: 0,
+                loanMonths: 36,
+                proceduresPerMonth: 70,
+                pricePerProcedure: 85,
+                consumablePerProcedure: 6,
+                energySavedKwh: 0,
+                energyPricePerKwh: 1.30,
+                otherMonthlySavings: 0
+            },
+            heatpump: {
+                name: 'Pompă de Căldură + Tâmplărie Low-E (Verde)',
+                category: 'green',
+                purchasePrice: 55000,
+                trainingCost: 2500,
+                annualService: 700,
+                depreciationYears: 10,
+                financingType: 'green_credit',
+                grantPct: 0,
+                downPaymentPct: 20,
+                aprPct: 6.5,
+                loanMonths: 48,
+                proceduresPerMonth: 0,
+                pricePerProcedure: 0,
+                consumablePerProcedure: 0,
+                energySavedKwh: 850,
+                energyPricePerKwh: 1.30,
+                otherMonthlySavings: 45
+            },
+            custom: {
+                name: 'Scenariu Personalizat Nou',
+                category: 'medical',
+                purchasePrice: 15000,
+                trainingCost: 1000,
+                annualService: 800,
+                depreciationYears: 5,
+                financingType: 'self',
+                grantPct: 0,
+                downPaymentPct: 100,
+                aprPct: 8.5,
+                loanMonths: 36,
+                proceduresPerMonth: 40,
+                pricePerProcedure: 80,
+                consumablePerProcedure: 10,
+                energySavedKwh: 0,
+                energyPricePerKwh: 1.30,
+                otherMonthlySavings: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. APPLICATION STATE
+        // =========================================================================
+        let state = {
+            global: {
+                horizonYears: 5,
+                waccPct: 8,
+                eurRate: 4.98,
+                includeTax: false
+            },
+            scenarios: getDefaultScenarios(),
+            activeScenarioId: 'scen-ecograf',
+            compareIds: ['scen-ecograf', 'scen-poct', 'scen-verde'],
+            projectionScenarioId: 'scen-ecograf',
+            activeTab: 'simulator',
+            scheduleMode: 'annual'
+        };
+
+        // Chart instances
+        let chartCashflow = null;
+        let chartTco = null;
+        let chartCompareCf = null;
+        let chartCompareTco = null;
+
+        // =========================================================================
+        // 3. UTILITIES & FORMATTING
+        // =========================================================================
+        function sanitizeNum(val) {
+            const n = parseFloat(val);
+            return (isNaN(n) || n < 0) ? 0 : n;
+        }
+
+        function fmtRON(val) {
+            if (!isFinite(val)) return '0 RON';
+            return new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 0 }).format(Math.round(val)) + ' RON';
+        }
+
+        function fmtNum(val, decimals = 1) {
+            if (!isFinite(val)) return '0';
+            return new Intl.NumberFormat('ro-RO', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(val);
+        }
+
+        function fmtPct(val, decimals = 1) {
+            if (val === null || !isFinite(val)) return 'N/A';
+            return fmtNum(val, decimals) + '%';
+        }
+
+        function fmtPayback(months, horizonYears) {
+            if (months === null || !isFinite(months)) {
+                return `> ${horizonYears} ani`;
+            }
+            if (months <= 0.05) return 'Imediat';
+            const totalMonths = Math.round(months);
+            const yrs = Math.floor(totalMonths / 12);
+            const mos = totalMonths % 12;
+            if (yrs === 0) return `${mos} ${mos === 1 ? 'lună' : 'luni'}`;
+            if (mos === 0) return `${yrs} ${yrs === 1 ? 'an' : 'ani'}`;
+            return `${yrs} ${yrs === 1 ? 'an' : 'ani'}, ${mos} ${mos === 1 ? 'lună' : 'luni'}`;
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    global: state.global,
+                    scenarios: state.scenarios,
+                    activeScenarioId: state.activeScenarioId,
+                    compareIds: state.compareIds,
+                    projectionScenarioId: state.projectionScenarioId
+                }));
+            } catch (e) {
+                console.warn('Nu s-a putut salva în localStorage:', e);
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed.global) state.global = { ...state.global, ...parsed.global };
+                if (Array.isArray(parsed.scenarios) && parsed.scenarios.length > 0) {
+                    state.scenarios = parsed.scenarios;
+                }
+                if (parsed.activeScenarioId && state.scenarios.some(s => s.id === parsed.activeScenarioId)) {
+                    state.activeScenarioId = parsed.activeScenarioId;
+                } else {
+                    state.activeScenarioId = state.scenarios[0].id;
+                }
+                if (Array.isArray(parsed.compareIds)) {
+                    state.compareIds = parsed.compareIds.filter(id => state.scenarios.some(s => s.id === id));
+                    if (state.compareIds.length === 0) state.compareIds = state.scenarios.map(s => s.id);
+                }
+                if (parsed.projectionScenarioId && state.scenarios.some(s => s.id === parsed.projectionScenarioId)) {
+                    state.projectionScenarioId = parsed.projectionScenarioId;
+                } else {
+                    state.projectionScenarioId = state.scenarios[0].id;
+                }
+            } catch (e) {
+                console.warn('Eroare la încărcarea datelor salvate:', e);
+            }
+        }
+
+        // =========================================================================
+        // 4. FINANCIAL & ESG CALCULATION ENGINE
+        // =========================================================================
+        function computeIRR(cashFlows) {
+            // Check if there is at least one negative and one positive cash flow
+            let hasPos = false, hasNeg = false;
+            for (const cf of cashFlows) {
+                if (cf > 0) hasPos = true;
+                if (cf < 0) hasNeg = true;
+            }
+            if (!hasPos || !hasNeg) return null;
+
+            const npvAt = (r) => {
+                let sum = 0;
+                for (let t = 0; t < cashFlows.length; t++) {
+                    sum += cashFlows[t] / Math.pow(1 + r, t);
+                }
+                return sum;
+            };
+
+            // Bisection on monthly rate between -0.95 and 2.0
+            let low = -0.95, high = 2.0;
+            let fLow = npvAt(low), fHigh = npvAt(high);
+            if (fLow * fHigh > 0) return null;
+
+            for (let i = 0; i < 80; i++) {
+                const mid = (low + high) / 2;
+                const fMid = npvAt(mid);
+                if (Math.abs(fMid) < 1e-4) {
+                    low = high = mid;
+                    break;
+                }
+                if (fLow * fMid <= 0) {
+                    high = mid;
+                    fHigh = fMid;
+                } else {
+                    low = mid;
+                    fLow = fMid;
+                }
+            }
+            const monthlyIrr = (low + high) / 2;
+            const annualIrr = (Math.pow(1 + monthlyIrr, 12) - 1) * 100;
+            return isFinite(annualIrr) ? annualIrr : null;
+        }
+
+        function calculateScenario(scen, globalCfg, volumeMultiplier = 1.0) {
+            const horizonYears = Math.max(1, globalCfg.horizonYears || 5);
+            const totalMonths = horizonYears * 12;
+            const waccPct = sanitizeNum(globalCfg.waccPct);
+            const includeTax = Boolean(globalCfg.includeTax);
+
+            const purchasePrice = sanitizeNum(scen.purchasePrice);
+            const trainingCost = sanitizeNum(scen.trainingCost);
+            const annualService = sanitizeNum(scen.annualService);
+            const depYears = Math.max(1, sanitizeNum(scen.depreciationYears) || 5);
+
+            const grantPct = Math.min(100, sanitizeNum(scen.grantPct));
+            const grantAmount = purchasePrice * (grantPct / 100);
+            const netPurchaseCost = purchasePrice - grantAmount;
+
+            const isFinanced = scen.financingType === 'bank' || scen.financingType === 'green_credit';
+            const downPaymentPct = isFinanced ? Math.min(100, sanitizeNum(scen.downPaymentPct)) : 100;
+            const downPayment = netPurchaseCost * (downPaymentPct / 100);
+            const loanPrincipal = isFinanced ? Math.max(0, netPurchaseCost - downPayment) : 0;
+            const loanMonths = isFinanced ? Math.max(1, Math.round(sanitizeNum(scen.loanMonths) || 36)) : 0;
+            const aprPct = isFinanced ? sanitizeNum(scen.aprPct) : 0;
+            const monthlyRate = (aprPct / 100) / 12;
+
+            let monthlyPayment = 0;
+            if (isFinanced && loanPrincipal > 0 && loanMonths > 0) {
+                if (monthlyRate > 0) {
+                    const factor = Math.pow(1 + monthlyRate, loanMonths);
+                    monthlyPayment = loanPrincipal * (monthlyRate * factor) / (factor - 1);
+                } else {
+                    monthlyPayment = loanPrincipal / loanMonths;
+                }
+            }
+
+            // Full loan schedule (for display even if loanMonths > totalMonths)
+            const loanScheduleMonthly = [];
+            let remBalance = loanPrincipal;
+            let totalLoanInterestFull = 0;
+            for (let m = 1; m <= loanMonths; m++) {
+                const interest = remBalance * monthlyRate;
+                const principal = Math.min(remBalance, monthlyPayment - interest);
+                remBalance = Math.max(0, remBalance - principal);
+                totalLoanInterestFull += interest;
+                loanScheduleMonthly.push({
+                    month: m,
+                    payment: principal + interest,
+                    principal,
+                    interest,
+                    balance: remBalance
+                });
+            }
+
+            // Monthly cash flow simulation (0 .. totalMonths)
+            const monthlyCF = [];
+            const cumulativeCF = [];
+            const initialOutflow = downPayment + trainingCost;
+            monthlyCF.push(-initialOutflow);
+            cumulativeCF.push(-initialOutflow);
+
+            const monthlyService = annualService / 12;
+            const monthlyDep = netPurchaseCost / (depYears * 12);
+
+            let totalInflows = 0;
+            let totalConsumables = 0;
+            let totalService = 0;
+            let totalInterestHorizon = 0;
+            let totalPrincipalHorizon = 0;
+            let totalTax = 0;
+
+            const annualRows = [{
+                year: 0,
+                initialOutflow: initialOutflow,
+                inflows: 0,
+                consumables: 0,
+                service: 0,
+                loanPrincipal: 0,
+                loanInterest: 0,
+                depreciation: 0,
+                tax: 0,
+                netCF: -initialOutflow,
+                cumCF: -initialOutflow
+            }];
+
+            for (let y = 1; y <= horizonYears; y++) {
+                annualRows.push({
+                    year: y,
+                    initialOutflow: 0,
+                    inflows: 0,
+                    consumables: 0,
+                    service: 0,
+                    loanPrincipal: 0,
+                    loanInterest: 0,
+                    depreciation: 0,
+                    tax: 0,
+                    netCF: 0,
+                    cumCF: 0
+                });
+            }
+
+            let paybackMonths = initialOutflow <= 0 ? 0 : null;
+
+            for (let m = 1; m <= totalMonths; m++) {
+                const yrIdx = Math.ceil(m / 12);
+
+                const proc = sanitizeNum(scen.proceduresPerMonth) * volumeMultiplier;
+                const rev = proc * sanitizeNum(scen.pricePerProcedure);
+                const energyKwh = sanitizeNum(scen.energySavedKwh) * volumeMultiplier;
+                const energySav = energyKwh * sanitizeNum(scen.energyPricePerKwh);
+                const otherSav = sanitizeNum(scen.otherMonthlySavings) * volumeMultiplier;
+
+                const inflow = rev + energySav + otherSav;
+                const cons = proc * sanitizeNum(scen.consumablePerProcedure);
+
+                let loanPmt = 0, loanInt = 0, loanPrin = 0;
+                if (isFinanced && m <= loanMonths && loanScheduleMonthly[m - 1]) {
+                    loanPmt = loanScheduleMonthly[m - 1].payment;
+                    loanInt = loanScheduleMonthly[m - 1].interest;
+                    loanPrin = loanScheduleMonthly[m - 1].principal;
+                }
+
+                const dep = (m <= depYears * 12) ? monthlyDep : 0;
+
+                let tax = 0;
+                if (includeTax) {
+                    const taxableProfit = inflow - cons - monthlyService - loanInt - dep;
+                    tax = Math.max(0, taxableProfit * 0.10);
+                }
+
+                const netCF = inflow - cons - monthlyService - loanPmt - tax;
+                const prevCum = cumulativeCF[m - 1];
+                const currCum = prevCum + netCF;
+
+                monthlyCF.push(netCF);
+                cumulativeCF.push(currCum);
+
+                // Linear interpolation for exact payback month
+                if (paybackMonths === null && currCum >= 0 && netCF > 0) {
+                    const fraction = Math.abs(prevCum) / netCF;
+                    paybackMonths = (m - 1) + fraction;
+                }
+
+                totalInflows += inflow;
+                totalConsumables += cons;
+                totalService += monthlyService;
+                totalInterestHorizon += loanInt;
+                totalPrincipalHorizon += loanPrin;
+                totalTax += tax;
+
+                const row = annualRows[yrIdx];
+                row.inflows += inflow;
+                row.consumables += cons;
+                row.service += monthlyService;
+                row.loanPrincipal += loanPrin;
+                row.loanInterest += loanInt;
+                row.depreciation += dep;
+                row.tax += tax;
+                row.netCF += netCF;
+                row.cumCF = currCum;
+            }
+
+            // TCO over horizon
+            const tco = netPurchaseCost + trainingCost + totalInterestHorizon + totalService + totalConsumables + totalTax;
+            const netProfit = cumulativeCF[totalMonths];
+            const roiTotal = tco > 0 ? (netProfit / tco) * 100 : 0;
+            const roiAnnualized = roiTotal / horizonYears;
+
+            // NPV (VAN)
+            const monthlyDiscount = Math.pow(1 + waccPct / 100, 1 / 12) - 1;
+            let npv = 0;
+            for (let t = 0; t < monthlyCF.length; t++) {
+                npv += monthlyCF[t] / Math.pow(1 + monthlyDiscount, t);
+            }
+
+            // IRR (RIR)
+            const irr = computeIRR(monthlyCF);
+
+            // Break-even volume (for medical equipment)
+            const margin = sanitizeNum(scen.pricePerProcedure) - sanitizeNum(scen.consumablePerProcedure);
+            let breakEvenOp = null;
+            let breakEvenFull = null;
+            if (margin > 0) {
+                breakEvenOp = Math.ceil((monthlyService + (isFinanced ? monthlyPayment : 0)) / margin);
+                breakEvenFull = Math.ceil(((netPurchaseCost + trainingCost + totalInterestHorizon + totalService) / totalMonths) / margin);
+            }
+
+            // Green / CO2 metrics
+            const co2KgYear = sanitizeNum(scen.energySavedKwh) * volumeMultiplier * 12 * CO2_FACTOR_RO;
+            const co2TonnesHorizon = (co2KgYear * horizonYears) / 1000;
+            const treesEquivalent = Math.round(co2KgYear / CO2_PER_TREE_YEAR);
+
+            // Average monthly net cashflow (months 1..N)
+            const avgMonthlyNetCF = (cumulativeCF[totalMonths] + initialOutflow) / totalMonths;
+
+            return {
+                horizonYears,
+                totalMonths,
+                purchasePrice,
+                grantAmount,
+                netPurchaseCost,
+                trainingCost,
+                initialOutflow,
+                isFinanced,
+                downPayment,
+                loanPrincipal,
+                loanMonths,
+                monthlyPayment,
+                totalLoanInterestFull,
+                totalInterestHorizon,
+                totalService,
+                totalConsumables,
+                totalTax,
+                totalInflows,
+                tco,
+                netProfit,
+                roiTotal,
+                roiAnnualized,
+                paybackMonths,
+                npv,
+                irr,
+                breakEvenOp,
+                breakEvenFull,
+                co2KgYear,
+                co2TonnesHorizon,
+                treesEquivalent,
+                avgMonthlyNetCF,
+                monthlyCF,
+                cumulativeCF,
+                annualRows,
+                loanScheduleMonthly
+            };
+        }
+
+        // =========================================================================
+        // 5. STATE MUTATIONS & UI ACTIONS
+        // =========================================================================
+        function getActiveScenario() {
+            return state.scenarios.find(s => s.id === state.activeScenarioId) || state.scenarios[0];
+        }
+
+        function switchTab(tab) {
+            state.activeTab = tab;
+            ['simulator', 'compare', 'projection'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tab) {
+                    view.classList.remove('hidden');
+                    btn.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-sky-700 shadow-sm transition';
+                } else {
+                    view.classList.add('hidden');
+                    btn.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+                }
+            });
+            renderAll();
+        }
+
+        function updateGlobalSetting(key, value) {
+            state.global[key] = value;
+            saveState();
+            renderAll();
+        }
+
+        function selectScenario(id) {
+            state.activeScenarioId = id;
+            saveState();
+            populateInputs();
+            renderAll();
+        }
+
+        function updateField(key, value) {
+            const scen = getActiveScenario();
+            if (!scen) return;
+            scen[key] = value;
+            if (key === 'proceduresPerMonth') {
+                document.getElementById('inp-proceduresPerMonth').value = value;
+                document.getElementById('slider-proceduresPerMonth').value = Math.min(300, value);
+            }
+            saveState();
+            renderAll();
+        }
+
+        function handleFinancingTypeChange(val) {
+            const scen = getActiveScenario();
+            if (!scen) return;
+            scen.financingType = val;
+            if (val === 'self') {
+                scen.downPaymentPct = 100;
+            } else if (val === 'green_credit') {
+                if (scen.downPaymentPct === 100) scen.downPaymentPct = 20;
+                if (scen.aprPct === 0 || scen.aprPct > 7.5) scen.aprPct = 6.5;
+            } else if (val === 'bank') {
+                if (scen.downPaymentPct === 100) scen.downPaymentPct = 20;
+                if (scen.aprPct === 0) scen.aprPct = 9.5;
+            }
+            saveState();
+            populateInputs();
+            renderAll();
+        }
+
+        function toggleTemplateMenu() {
+            document.getElementById('template-menu').classList.toggle('hidden');
+        }
+
+        function addFromTemplate(key) {
+            document.getElementById('template-menu').classList.add('hidden');
+            const tpl = TEMPLATES[key];
+            if (!tpl) return;
+            const newId = 'scen-' + Date.now();
+            const newScen = { id: newId, ...JSON.parse(JSON.stringify(tpl)) };
+            state.scenarios.push(newScen);
+            state.activeScenarioId = newId;
+            state.compareIds.push(newId);
+            saveState();
+            populateInputs();
+            renderAll();
+            showToast(`Scenariul „${newScen.name}” a fost adăugat.`);
+        }
+
+        function duplicateActiveScenario() {
+            const scen = getActiveScenario();
+            if (!scen) return;
+            const newId = 'scen-' + Date.now();
+            const copy = { ...JSON.parse(JSON.stringify(scen)), id: newId, name: scen.name + ' (Copie)' };
+            state.scenarios.push(copy);
+            state.activeScenarioId = newId;
+            state.compareIds.push(newId);
+            saveState();
+            populateInputs();
+            renderAll();
+            showToast('Scenariu duplicat.');
+        }
+
+        function openModal(title, message, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const btn = document.getElementById('modal-confirm-btn');
+            btn.onclick = () => {
+                closeModal();
+                onConfirm();
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function requestDeleteScenario() {
+            if (state.scenarios.length <= 1) {
+                showToast('Trebuie să existe cel puțin un scenariu.');
+                return;
+            }
+            const scen = getActiveScenario();
+            openModal(
+                'Șterge scenariul?',
+                `Ești sigur că vrei să ștergi scenariul „${scen.name}”? Această acțiune nu poate fi anulată.`,
+                () => {
+                    state.scenarios = state.scenarios.filter(s => s.id !== scen.id);
+                    state.compareIds = state.compareIds.filter(id => id !== scen.id);
+                    state.activeScenarioId = state.scenarios[0].id;
+                    if (state.projectionScenarioId === scen.id) {
+                        state.projectionScenarioId = state.scenarios[0].id;
+                    }
+                    saveState();
+                    populateInputs();
+                    renderAll();
+                    showToast('Scenariul a fost șters.');
+                }
+            );
+        }
+
+        function requestResetDemo() {
+            openModal(
+                'Resetează datele demo?',
+                'Toate modificările și scenariile personalizate vor fi înlocuite cu cele 3 scenarii implicite (Ecograf, POCT, Pachet Verde).',
+                () => {
+                    state.scenarios = getDefaultScenarios();
+                    state.activeScenarioId = 'scen-ecograf';
+                    state.compareIds = ['scen-ecograf', 'scen-poct', 'scen-verde'];
+                    state.projectionScenarioId = 'scen-ecograf';
+                    state.global = { horizonYears: 5, waccPct: 8, eurRate: 4.98, includeTax: false };
+                    saveState();
+                    syncGlobalInputs();
+                    populateInputs();
+                    renderAll();
+                    showToast('Datele demo au fost resetate.');
+                }
+            );
+        }
+
+        function toggleCompareId(id) {
+            if (state.compareIds.includes(id)) {
+                if (state.compareIds.length <= 1) {
+                    showToast('Selectează cel puțin un scenariu pentru comparație.');
+                    renderCompareView();
+                    return;
+                }
+                state.compareIds = state.compareIds.filter(x => x !== id);
+            } else {
+                state.compareIds.push(id);
+            }
+            saveState();
+            renderCompareView();
+        }
+
+        function setProjectionScenario(id) {
+            state.projectionScenarioId = id;
+            saveState();
+            renderProjectionView();
+        }
+
+        function setScheduleMode(mode) {
+            state.scheduleMode = mode;
+            const btnAnn = document.getElementById('sched-btn-annual');
+            const btnMon = document.getElementById('sched-btn-monthly');
+            if (mode === 'annual') {
+                btnAnn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm';
+                btnMon.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600';
+            } else {
+                btnMon.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm';
+                btnAnn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600';
+            }
+            renderProjectionView();
+        }
+
+        function toggleMethodology() {
+            const panel = document.getElementById('panel-methodology');
+            const icon = document.getElementById('icon-methodology');
+            panel.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        }
+
+        // =========================================================================
+        // 6. DOM POPULATION & RENDERING
+        // =========================================================================
+        function syncGlobalInputs() {
+            document.getElementById('global-horizon').value = state.global.horizonYears;
+            document.getElementById('global-wacc').value = state.global.waccPct;
+            document.getElementById('global-eur').value = state.global.eurRate;
+            document.getElementById('global-tax').checked = state.global.includeTax;
+        }
+
+        function populateInputs() {
+            const s = getActiveScenario();
+            if (!s) return;
+            document.getElementById('inp-name').value = s.name;
+            document.getElementById('inp-category').value = s.category;
+            document.getElementById('inp-depYears').value = s.depreciationYears;
+            document.getElementById('inp-purchasePrice').value = s.purchasePrice;
+            document.getElementById('inp-trainingCost').value = s.trainingCost;
+            document.getElementById('inp-annualService').value = s.annualService;
+
+            document.getElementById('inp-financingType').value = s.financingType;
+            document.getElementById('inp-grantPct').value = s.grantPct;
+            document.getElementById('inp-downPaymentPct').value = s.downPaymentPct;
+            document.getElementById('inp-aprPct').value = s.aprPct;
+            document.getElementById('inp-loanMonths').value = s.loanMonths;
+
+            document.getElementById('inp-proceduresPerMonth').value = s.proceduresPerMonth;
+            document.getElementById('slider-proceduresPerMonth').value = Math.min(300, s.proceduresPerMonth);
+            document.getElementById('inp-pricePerProcedure').value = s.pricePerProcedure;
+            document.getElementById('inp-consumablePerProcedure').value = s.consumablePerProcedure;
+
+            document.getElementById('inp-energySavedKwh').value = s.energySavedKwh;
+            document.getElementById('inp-energyPricePerKwh').value = s.energyPricePerKwh;
+            document.getElementById('inp-otherMonthlySavings').value = s.otherMonthlySavings;
+        }
+
+        function renderAll() {
+            renderScenarioPills();
+            if (state.activeTab === 'simulator') {
+                renderSimulatorView();
+            } else if (state.activeTab === 'compare') {
+                renderCompareView();
+            } else if (state.activeTab === 'projection') {
+                renderProjectionView();
+            }
+        }
+
+        function renderScenarioPills() {
+            const container = document.getElementById('scenario-pills');
+            container.innerHTML = state.scenarios.map(s => {
+                const active = s.id === state.activeScenarioId;
+                const isGreen = s.category === 'green';
+                const dot = isGreen ? 'bg-emerald-500' : 'bg-sky-500';
+                const cls = active
+                    ? 'bg-navy-900 text-white border-navy-900 shadow-sm'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+                return `
+                    <button onclick="selectScenario('${s.id}')" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition ${cls}">
+                        <span class="w-2 h-2 rounded-full ${dot}"></span>
+                        <span class="max-w-[200px] truncate">${escapeHtml(s.name)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // -------------------------------------------------------------------------
+        // RENDER VIEW 1: SIMULATOR
+        // -------------------------------------------------------------------------
+        function renderSimulatorView() {
+            const scen = getActiveScenario();
+            if (!scen) return;
+            const res = calculateScenario(scen, state.global, 1.0);
+
+            // Category badge
+            const badge = document.getElementById('badge-category');
+            if (scen.category === 'green') {
+                badge.textContent = '🌿 Investiție Verde / ESG';
+                badge.className = 'px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-100 text-emerald-800';
+            } else {
+                badge.textContent = '🩺 Echipament Medical';
+                badge.className = 'px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-sky-100 text-sky-800';
+            }
+
+            // Grant & loan live labels
+            document.getElementById('lbl-grantPct').textContent = `${scen.grantPct}%`;
+            document.getElementById('lbl-grantAmount').textContent = `Valoare grant: ${fmtRON(res.grantAmount)}`;
+            document.getElementById('loan-fields').style.display = res.isFinanced ? 'block' : 'none';
+            document.getElementById('live-monthlyPmt').textContent = fmtRON(res.monthlyPayment);
+            document.getElementById('live-totalInterest').textContent = fmtRON(res.totalLoanInterestFull);
+
+            // KPIs
+            document.querySelectorAll('.kpi-horizon').forEach(el => el.textContent = res.horizonYears);
+            document.getElementById('kpi-tco').textContent = fmtRON(res.tco);
+            document.getElementById('kpi-tco-eur').textContent = `≈ ${new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 0 }).format(Math.round(res.tco / state.global.eurRate))} EUR`;
+
+            const pbEl = document.getElementById('kpi-payback');
+            pbEl.textContent = fmtPayback(res.paybackMonths, res.horizonYears);
+            pbEl.className = `text-lg font-extrabold tabular-nums mt-1 ${res.paybackMonths === null ? 'text-rose-600' : (res.paybackMonths <= 24 ? 'text-emerald-600' : 'text-sky-700')}`;
+
+            const roiEl = document.getElementById('kpi-roi');
+            roiEl.textContent = fmtPct(res.roiTotal, 1);
+            roiEl.className = `text-lg font-extrabold tabular-nums mt-1 ${res.roiTotal >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+            document.getElementById('kpi-roi-ann').textContent = `${fmtPct(res.roiAnnualized, 1)} / an`;
+
+            const profEl = document.getElementById('kpi-profit');
+            profEl.textContent = fmtRON(res.netProfit);
+            profEl.className = `text-lg font-extrabold tabular-nums mt-1 ${res.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+            document.getElementById('kpi-npv-irr').textContent = `VAN: ${fmtRON(res.npv)} · RIR: ${fmtPct(res.irr, 1)}`;
+
+            // 5th KPI: Break-Even for medical, CO2 for green
+            const fifthLabel = document.getElementById('kpi-fifth-label');
+            const fifthVal = document.getElementById('kpi-fifth-val');
+            const fifthSub = document.getElementById('kpi-fifth-sub');
+            if (scen.category === 'green' || (res.co2TonnesHorizon > 0 && res.breakEvenFull === null)) {
+                fifthLabel.textContent = 'Impact Verde (CO₂)';
+                fifthVal.textContent = `${fmtNum(res.co2TonnesHorizon, 2)} t CO₂`;
+                fifthVal.className = 'text-lg font-extrabold text-emerald-600 tabular-nums mt-1';
+                fifthSub.textContent = `≈ ${res.treesEquivalent} copaci maturi / an`;
+            } else {
+                fifthLabel.textContent = 'Prag Rentabilitate';
+                if (res.breakEvenFull !== null) {
+                    fifthVal.textContent = `${res.breakEvenFull} proc/lună`;
+                    fifthVal.className = 'text-lg font-extrabold text-teal-700 tabular-nums mt-1';
+                    fifthSub.textContent = `Operațional: min. ${res.breakEvenOp}/lună`;
+                } else {
+                    fifthVal.textContent = 'N/A';
+                    fifthVal.className = 'text-lg font-extrabold text-slate-400 tabular-nums mt-1';
+                    fifthSub.textContent = 'Tarif ≤ consumabil';
+                }
+            }
+
+            document.getElementById('chart-cf-badge').textContent = `Payback: ${fmtPayback(res.paybackMonths, res.horizonYears)}`;
+
+            // Charts
+            renderCashFlowChart(res);
+            renderTcoChart(res);
+            renderSensitivity(scen);
+        }
+
+        function renderCashFlowChart(res) {
+            const ctx = document.getElementById('chart-cashflow').getContext('2d');
+            const labels = res.cumulativeCF.map((_, idx) => idx === 0 ? 'Start' : `L${idx}`);
+            const zeroLine = res.cumulativeCF.map(() => 0);
+
+            if (chartCashflow) chartCashflow.destroy();
+            chartCashflow = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Cash-Flow Cumulat (RON)',
+                            data: res.cumulativeCF.map(v => Math.round(v)),
+                            borderColor: '#0284c7',
+                            backgroundColor: (context) => {
+                                const chart = context.chart;
+                                const { ctx: c, chartArea } = chart;
+                                if (!chartArea) return 'rgba(2, 132, 199, 0.1)';
+                                const grad = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                                grad.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+                                grad.addColorStop(1, 'rgba(225, 29, 72, 0.08)');
+                                return grad;
+                            },
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.25,
+                            pointRadius: 0,
+                            pointHoverRadius: 5
+                        },
+                        {
+                            label: 'Prag Recuperare (0 RON)',
+                            data: zeroLine,
+                            borderColor: '#f59e0b',
+                            borderWidth: 1.5,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: true, position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.dataset.label}: ${fmtRON(ctx.parsed.y)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { maxTicksLimit: 10, font: { size: 10 } }
+                        },
+                        y: {
+                            grid: { color: '#f1f5f9' },
+                            ticks: {
+                                font: { size: 10 },
+                                callback: (v) => new Intl.NumberFormat('ro-RO', { notation: 'compact' }).format(v)
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderTcoChart(res) {
+            const ctx = document.getElementById('chart-tco').getContext('2d');
+            const items = [
+                { label: 'Achiziție netă', val: res.netPurchaseCost, color: '#0284c7' },
+                { label: 'Formare / Instalare', val: res.trainingCost, color: '#6366f1' },
+                { label: 'Dobândă credit', val: res.totalInterestHorizon, color: '#e11d48' },
+                { label: 'Service cumulat', val: res.totalService, color: '#f59e0b' },
+                { label: 'Consumabile', val: res.totalConsumables, color: '#14b8a6' }
+            ];
+            if (res.totalTax > 0) {
+                items.push({ label: 'Impozit (10%)', val: res.totalTax, color: '#64748b' });
+            }
+
+            if (chartTco) chartTco.destroy();
+            chartTco = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: items.map(i => i.label),
+                    datasets: [{
+                        data: items.map(i => Math.round(i.val)),
+                        backgroundColor: items.map(i => i.color),
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11 }, padding: 8 } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const pct = res.tco > 0 ? ((ctx.parsed / res.tco) * 100).toFixed(1) : 0;
+                                    return ` ${ctx.label}: ${fmtRON(ctx.parsed)} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderSensitivity(scen) {
+            const cases = [
+                { label: 'Pesimist (-20%)', mult: 0.8, badge: 'bg-rose-50 text-rose-700 border-rose-200' },
+                { label: 'Realist (0%)', mult: 1.0, badge: 'bg-sky-50 text-sky-700 border-sky-200' },
+                { label: 'Optimist (+20%)', mult: 1.2, badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+            ];
+
+            const html = cases.map(c => {
+                const r = calculateScenario(scen, state.global, c.mult);
+                return `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl border ${c.badge} text-xs">
+                        <div>
+                            <div class="font-bold">${c.label}</div>
+                            <div class="text-[11px] opacity-80">Payback: <strong>${fmtPayback(r.paybackMonths, r.horizonYears)}</strong></div>
+                        </div>
+                        <div class="text-right tabular-nums">
+                            <div class="font-extrabold">${fmtRON(r.netProfit)}</div>
+                            <div class="text-[11px] font-semibold">ROI: ${fmtPct(r.roiTotal, 1)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('sensitivity-grid').innerHTML = html;
+        }
+
+        // -------------------------------------------------------------------------
+        // RENDER VIEW 2: COMPARAȚIE SCENARII
+        // -------------------------------------------------------------------------
+        function renderCompareView() {
+            // Checkboxes
+            const cbContainer = document.getElementById('compare-checkboxes');
+            cbContainer.innerHTML = state.scenarios.map(s => {
+                const checked = state.compareIds.includes(s.id);
+                return `
+                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition ${checked ? 'bg-sky-50 border-sky-300 text-sky-900' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCompareId('${s.id}')" class="rounded text-sky-600 focus:ring-sky-500">
+                        <span class="max-w-[180px] truncate">${escapeHtml(s.name)}</span>
+                    </label>
+                `;
+            }).join('');
+
+            const selected = state.scenarios.filter(s => state.compareIds.includes(s.id));
+            const results = selected.map((s, idx) => ({
+                scen: s,
+                res: calculateScenario(s, state.global, 1.0),
+                color: CHART_COLORS[idx % CHART_COLORS.length]
+            }));
+
+            // Decision Matrix Winners
+            const bestRoi = [...results].sort((a, b) => b.res.roiTotal - a.res.roiTotal)[0];
+            const bestPayback = [...results]
+                .filter(x => x.res.paybackMonths !== null)
+                .sort((a, b) => a.res.paybackMonths - b.res.paybackMonths)[0];
+            const bestProfit = [...results].sort((a, b) => b.res.npv - a.res.npv)[0];
+            const bestGreen = [...results]
+                .filter(x => x.res.co2TonnesHorizon > 0)
+                .sort((a, b) => b.res.co2TonnesHorizon - a.res.co2TonnesHorizon)[0];
+
+            document.getElementById('decision-matrix').innerHTML = `
+                <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm card-elevated">
+                    <div class="text-[11px] font-bold uppercase tracking-wide text-emerald-700">🏆 Cel mai bun ROI</div>
+                    <div class="text-sm font-bold text-slate-900 mt-1 truncate">${bestRoi ? escapeHtml(bestRoi.scen.name) : '-'}</div>
+                    <div class="text-xs font-extrabold text-emerald-600 tabular-nums mt-0.5">${bestRoi ? fmtPct(bestRoi.res.roiTotal, 1) + ' (' + fmtPct(bestRoi.res.roiAnnualized, 1) + '/an)' : '-'}</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-sky-200 p-4 shadow-sm card-elevated">
+                    <div class="text-[11px] font-bold uppercase tracking-wide text-sky-700">⚡ Cea mai rapidă recuperare</div>
+                    <div class="text-sm font-bold text-slate-900 mt-1 truncate">${bestPayback ? escapeHtml(bestPayback.scen.name) : 'Niciunul în orizont'}</div>
+                    <div class="text-xs font-extrabold text-sky-600 tabular-nums mt-0.5">${bestPayback ? fmtPayback(bestPayback.res.paybackMonths, state.global.horizonYears) : '-'}</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-sm card-elevated">
+                    <div class="text-[11px] font-bold uppercase tracking-wide text-indigo-700">💰 Cel mai mare VAN / Profit</div>
+                    <div class="text-sm font-bold text-slate-900 mt-1 truncate">${bestProfit ? escapeHtml(bestProfit.scen.name) : '-'}</div>
+                    <div class="text-xs font-extrabold text-indigo-600 tabular-nums mt-0.5">${bestProfit ? 'VAN: ' + fmtRON(bestProfit.res.npv) : '-'}</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-teal-200 p-4 shadow-sm card-elevated">
+                    <div class="text-[11px] font-bold uppercase tracking-wide text-teal-700">🌿 Cel mai mare impact Verde</div>
+                    <div class="text-sm font-bold text-slate-900 mt-1 truncate">${bestGreen ? escapeHtml(bestGreen.scen.name) : 'Fără economii CO₂'}</div>
+                    <div class="text-xs font-extrabold text-teal-600 tabular-nums mt-0.5">${bestGreen ? fmtNum(bestGreen.res.co2TonnesHorizon, 2) + ' t CO₂ evitate' : '0 t CO₂'}</div>
+                </div>
+            `;
+
+            // Comparative Chart 1: Overlaid Cumulative Cash Flow
+            const ctxCf = document.getElementById('chart-compare-cf').getContext('2d');
+            const totalMonths = state.global.horizonYears * 12;
+            const labels = Array.from({ length: totalMonths + 1 }, (_, i) => i === 0 ? 'Start' : `L${i}`);
+
+            if (chartCompareCf) chartCompareCf.destroy();
+            chartCompareCf = new Chart(ctxCf, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        ...results.map(item => ({
+                            label: item.scen.name,
+                            data: item.res.cumulativeCF.map(v => Math.round(v)),
+                            borderColor: item.color,
+                            backgroundColor: item.color,
+                            borderWidth: 2.5,
+                            fill: false,
+                            tension: 0.2,
+                            pointRadius: 0,
+                            pointHoverRadius: 4
+                        })),
+                        {
+                            label: 'Prag 0 RON',
+                            data: labels.map(() => 0),
+                            borderColor: '#94a3b8',
+                            borderWidth: 1,
+                            borderDash: [4, 4],
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtRON(ctx.parsed.y)}` } }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { maxTicksLimit: 10, font: { size: 10 } } },
+                        y: {
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { size: 10 }, callback: v => new Intl.NumberFormat('ro-RO', { notation: 'compact' }).format(v) }
+                        }
+                    }
+                }
+            });
+
+            // Comparative Chart 2: Stacked Bar TCO vs Inflows
+            const ctxTco = document.getElementById('chart-compare-tco').getContext('2d');
+            if (chartCompareTco) chartCompareTco.destroy();
+            chartCompareTco = new Chart(ctxTco, {
+                type: 'bar',
+                data: {
+                    labels: results.map(r => r.scen.name.length > 22 ? r.scen.name.slice(0, 22) + '…' : r.scen.name),
+                    datasets: [
+                        { label: 'Achiziție netă', data: results.map(r => Math.round(r.res.netPurchaseCost)), backgroundColor: '#0284c7', stack: 'TCO' },
+                        { label: 'Formare', data: results.map(r => Math.round(r.res.trainingCost)), backgroundColor: '#6366f1', stack: 'TCO' },
+                        { label: 'Dobânzi', data: results.map(r => Math.round(r.res.totalInterestHorizon)), backgroundColor: '#e11d48', stack: 'TCO' },
+                        { label: 'Service', data: results.map(r => Math.round(r.res.totalService)), backgroundColor: '#f59e0b', stack: 'TCO' },
+                        { label: 'Consumabile', data: results.map(r => Math.round(r.res.totalConsumables)), backgroundColor: '#14b8a6', stack: 'TCO' },
+                        { label: 'Venituri / Economii Totale', data: results.map(r => Math.round(r.res.totalInflows)), backgroundColor: '#10b981', stack: 'Inflows' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtRON(ctx.parsed.y)}` } }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+                        y: {
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { size: 10 }, callback: v => new Intl.NumberFormat('ro-RO', { notation: 'compact' }).format(v) }
+                        }
+                    }
+                }
+            });
+
+            // Detailed Comparative Table
+            const metrics = [
+                { label: 'Categorie', get: x => x.scen.category === 'green' ? '🌿 Investiție Verde' : '🩺 Echipament Medical', best: null },
+                { label: 'Investiție inițială (out-of-pocket)', get: x => fmtRON(x.res.initialOutflow), raw: x => x.res.initialOutflow, best: 'min' },
+                { label: 'Grant nerambursabil atras', get: x => fmtRON(x.res.grantAmount), raw: x => x.res.grantAmount, best: 'maxPos' },
+                { label: 'Dobândă totală (pe orizont)', get: x => fmtRON(x.res.totalInterestHorizon), raw: x => x.res.totalInterestHorizon, best: 'min' },
+                { label: `TCO Total (${state.global.horizonYears} ani)`, get: x => fmtRON(x.res.tco), raw: x => x.res.tco, best: 'min' },
+                { label: 'Cash-Flow net lunar mediu', get: x => fmtRON(x.res.avgMonthlyNetCF), raw: x => x.res.avgMonthlyNetCF, best: 'max' },
+                { label: 'Prag de rentabilitate (volum)', get: x => x.res.breakEvenFull !== null ? `${x.res.breakEvenFull} proc/lună` : 'N/A', best: null },
+                { label: 'Perioadă de recuperare (Payback)', get: x => fmtPayback(x.res.paybackMonths, state.global.horizonYears), raw: x => x.res.paybackMonths === null ? 99999 : x.res.paybackMonths, best: 'minValid' },
+                { label: `ROI Total (${state.global.horizonYears} ani)`, get: x => fmtPct(x.res.roiTotal, 1), raw: x => x.res.roiTotal, best: 'max' },
+                { label: 'Profit Net Cumulat', get: x => fmtRON(x.res.netProfit), raw: x => x.res.netProfit, best: 'max' },
+                { label: 'VAN (NPV actualizat)', get: x => fmtRON(x.res.npv), raw: x => x.res.npv, best: 'max' },
+                { label: 'RIR (IRR anualizat)', get: x => fmtPct(x.res.irr, 1), raw: x => x.res.irr === null ? -99999 : x.res.irr, best: 'maxValid' },
+                { label: `Economie CO₂ (${state.global.horizonYears} ani)`, get: x => x.res.co2TonnesHorizon > 0 ? `${fmtNum(x.res.co2TonnesHorizon, 2)} t` : '0 t', raw: x => x.res.co2TonnesHorizon, best: 'maxPos' }
+            ];
+
+            let thead = `
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                    <tr>
+                        <th class="px-4 py-3 font-bold">Indicator Financiar / ESG</th>
+                        ${results.map(r => `
+                            <th class="px-4 py-3 font-bold text-right">
+                                <span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${r.color}"></span>
+                                ${escapeHtml(r.scen.name)}
+                            </th>
+                        `).join('')}
+                    </tr>
+                </thead>
+            `;
+
+            let tbody = '<tbody class="divide-y divide-slate-100 tabular-nums">' + metrics.map(m => {
+                let bestVal = null;
+                if (m.best && results.length > 1) {
+                    const vals = results.map(r => m.raw(r));
+                    if (m.best === 'max') bestVal = Math.max(...vals);
+                    if (m.best === 'min') bestVal = Math.min(...vals);
+                    if (m.best === 'maxPos') {
+                        const mx = Math.max(...vals);
+                        bestVal = mx > 0 ? mx : null;
+                    }
+                    if (m.best === 'minValid') {
+                        const mn = Math.min(...vals);
+                        bestVal = mn < 99999 ? mn : null;
+                    }
+                    if (m.best === 'maxValid') {
+                        const mx = Math.max(...vals);
+                        bestVal = mx > -99999 ? mx : null;
+                    }
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-4 py-2.5 font-medium text-slate-700">${m.label}</td>
+                        ${results.map(r => {
+                            const isBest = bestVal !== null && m.raw && m.raw(r) === bestVal;
+                            return `
+                                <td class="px-4 py-2.5 text-right font-semibold ${isBest ? 'text-emerald-700' : 'text-slate-900'}">
+                                    ${isBest ? '<span class="inline-block px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200">' + m.get(r) + '</span>' : m.get(r)}
+                                </td>
+                            `;
+                        }).join('')}
+                    </tr>
+                `;
+            }).join('') + '</tbody>';
+
+            document.getElementById('compare-table').innerHTML = thead + tbody;
+        }
+
+        // -------------------------------------------------------------------------
+        // RENDER VIEW 3: PROIECȚIE ANUALĂ & SCADENȚAR
+        // -------------------------------------------------------------------------
+        function renderProjectionView() {
+            const sel = document.getElementById('proj-scenario-select');
+            sel.innerHTML = state.scenarios.map(s => `<option value="${s.id}" ${s.id === state.projectionScenarioId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
+
+            const scen = state.scenarios.find(s => s.id === state.projectionScenarioId) || state.scenarios[0];
+            const res = calculateScenario(scen, state.global, 1.0);
+
+            // Annual Table
+            const annHead = `
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                    <tr>
+                        <th class="px-4 py-3 text-left font-bold">An</th>
+                        <th class="px-3 py-3 font-bold">Investiție / Avans</th>
+                        <th class="px-3 py-3 font-bold">Venituri / Economii</th>
+                        <th class="px-3 py-3 font-bold">Consumabile</th>
+                        <th class="px-3 py-3 font-bold">Service</th>
+                        <th class="px-3 py-3 font-bold">Rate (Princ.+Dob.)</th>
+                        <th class="px-3 py-3 font-bold">Amortizare cont.</th>
+                        ${state.global.includeTax ? '<th class="px-3 py-3 font-bold">Impozit 10%</th>' : ''}
+                        <th class="px-3 py-3 font-bold">Cash-Flow Net</th>
+                        <th class="px-4 py-3 font-bold">Cash-Flow Cumulat</th>
+                    </tr>
+                </thead>
+            `;
+
+            const annBody = '<tbody class="divide-y divide-slate-100">' + res.annualRows.map(r => `
+                <tr class="hover:bg-slate-50/70">
+                    <td class="px-4 py-2.5 text-left font-bold text-slate-800">Anul ${r.year}</td>
+                    <td class="px-3 py-2.5 text-rose-600">${r.initialOutflow > 0 ? '-' + fmtRON(r.initialOutflow) : '-'}</td>
+                    <td class="px-3 py-2.5 text-emerald-700 font-medium">${r.inflows > 0 ? fmtRON(r.inflows) : '-'}</td>
+                    <td class="px-3 py-2.5 text-slate-600">${r.consumables > 0 ? '-' + fmtRON(r.consumables) : '-'}</td>
+                    <td class="px-3 py-2.5 text-slate-600">${r.service > 0 ? '-' + fmtRON(r.service) : '-'}</td>
+                    <td class="px-3 py-2.5 text-slate-600">${(r.loanPrincipal + r.loanInterest) > 0 ? '-' + fmtRON(r.loanPrincipal + r.loanInterest) : '-'}</td>
+                    <td class="px-3 py-2.5 text-slate-400">${r.depreciation > 0 ? fmtRON(r.depreciation) : '-'}</td>
+                    ${state.global.includeTax ? `<td class="px-3 py-2.5 text-slate-600">${r.tax > 0 ? '-' + fmtRON(r.tax) : '-'}</td>` : ''}
+                    <td class="px-3 py-2.5 font-bold ${r.netCF >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtRON(r.netCF)}</td>
+                    <td class="px-4 py-2.5 font-extrabold ${r.cumCF >= 0 ? 'text-emerald-700 bg-emerald-50/40' : 'text-rose-600'}">${fmtRON(r.cumCF)}</td>
+                </tr>
+            `).join('') + '</tbody>';
+
+            document.getElementById('annual-table').innerHTML = annHead + annBody;
+
+            // Loan Schedule Card
+            const loanCard = document.getElementById('loan-schedule-card');
+            if (!res.isFinanced || res.loanPrincipal <= 0) {
+                loanCard.classList.add('hidden');
+            } else {
+                loanCard.classList.remove('hidden');
+                document.getElementById('loan-schedule-subtitle').textContent =
+                    `Credit finanțat: ${fmtRON(res.loanPrincipal)} · DAE ${scen.aprPct}% · ${res.loanMonths} luni · Rată lunară: ${fmtRON(res.monthlyPayment)} · Dobândă totală: ${fmtRON(res.totalLoanInterestFull)}`;
+
+                const schedHead = `
+                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 sticky top-0">
+                        <tr>
+                            <th class="px-4 py-2.5 text-left font-bold">${state.scheduleMode === 'annual' ? 'An Credit' : 'Luna'}</th>
+                            <th class="px-4 py-2.5 font-bold">Total Rată</th>
+                            <th class="px-4 py-2.5 font-bold">Principal</th>
+                            <th class="px-4 py-2.5 font-bold">Dobândă</th>
+                            <th class="px-4 py-2.5 font-bold">Sold Rămas</th>
+                        </tr>
+                    </thead>
+                `;
+
+                let rows = [];
+                if (state.scheduleMode === 'annual') {
+                    const numYears = Math.ceil(res.loanMonths / 12);
+                    for (let y = 1; y <= numYears; y++) {
+                        const slice = res.loanScheduleMonthly.slice((y - 1) * 12, y * 12);
+                        rows.push({
+                            label: `Anul ${y}`,
+                            payment: slice.reduce((a, b) => a + b.payment, 0),
+                            principal: slice.reduce((a, b) => a + b.principal, 0),
+                            interest: slice.reduce((a, b) => a + b.interest, 0),
+                            balance: slice[slice.length - 1].balance
+                        });
+                    }
+                } else {
+                    rows = res.loanScheduleMonthly.map(m => ({
+                        label: `Luna ${m.month}`,
+                        payment: m.payment,
+                        principal: m.principal,
+                        interest: m.interest,
+                        balance: m.balance
+                    }));
+                }
+
+                const schedBody = '<tbody class="divide-y divide-slate-100">' + rows.map(r => `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-4 py-2 text-left font-semibold text-slate-800">${r.label}</td>
+                        <td class="px-4 py-2 font-semibold text-slate-900">${fmtRON(r.payment)}</td>
+                        <td class="px-4 py-2 text-sky-700">${fmtRON(r.principal)}</td>
+                        <td class="px-4 py-2 text-rose-600">${fmtRON(r.interest)}</td>
+                        <td class="px-4 py-2 font-medium text-slate-600">${fmtRON(r.balance)}</td>
+                    </tr>
+                `).join('') + '</tbody>';
+
+                document.getElementById('loan-schedule-table').innerHTML = schedHead + schedBody;
+            }
+        }
+
+        // =========================================================================
+        // 7. EXPORT CSV (WITH UTF-8 BOM FOR ROMANIAN DIACRITICS IN EXCEL)
+        // =========================================================================
+        function exportCSV() {
+            const lines = [];
+            lines.push(`"Textron — Raport Comparativ Investiții (Orizont: ${state.global.horizonYears} ani, Actualizare: ${state.global.waccPct}%)"`);
+            lines.push('');
+            lines.push('"Scenariu","Categorie","Investiție Inițială (RON)","Grant (RON)","TCO Total (RON)","Profit Net (RON)","ROI (%)","Payback (luni)","VAN / NPV (RON)","RIR / IRR (%)","CO2 Economisit (tone)"');
+
+            state.scenarios.forEach(s => {
+                const r = calculateScenario(s, state.global, 1.0);
+                const pb = r.paybackMonths === null ? `>${state.global.horizonYears * 12}` : r.paybackMonths.toFixed(1);
+                const irr = r.irr === null ? 'N/A' : r.irr.toFixed(1);
+                lines.push([
+                    `"${s.name.replace(/"/g, '""')}"`,
+                    `"${s.category === 'green' ? 'Investiție Verde' : 'Echipament Medical'}"`,
+                    Math.round(r.initialOutflow),
+                    Math.round(r.grantAmount),
+                    Math.round(r.tco),
+                    Math.round(r.netProfit),
+                    r.roiTotal.toFixed(1),
+                    `"${pb}"`,
+                    Math.round(r.npv),
+                    `"${irr}"`,
+                    r.co2TonnesHorizon.toFixed(2)
+                ].join(','));
+            });
+
+            // Also include annual projection for active scenario
+            const active = getActiveScenario();
+            const activeRes = calculateScenario(active, state.global, 1.0);
+            lines.push('');
+            lines.push(`"Proiecție Anuală — ${active.name.replace(/"/g, '""')}"`);
+            lines.push('"An","Investiție Inițială","Venituri/Economii","Consumabile","Service","Rate Credit","Amortizare","Impozit","Cash-Flow Net","Cash-Flow Cumulat"');
+            activeRes.annualRows.forEach(r => {
+                lines.push([
+                    r.year,
+                    Math.round(-r.initialOutflow),
+                    Math.round(r.inflows),
+                    Math.round(-r.consumables),
+                    Math.round(-r.service),
+                    Math.round(-(r.loanPrincipal + r.loanInterest)),
+                    Math.round(r.depreciation),
+                    Math.round(-r.tax),
+                    Math.round(r.netCF),
+                    Math.round(r.cumCF)
+                ].join(','));
+            });
+
+            const csvContent = '\uFEFF' + lines.join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `MedInvest_Sim_Raport_${state.global.horizonYears}ani.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Raportul CSV a fost descărcat.');
+        }
+
+        // Close template dropdown on outside click
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('template-menu');
+            if (menu && !menu.classList.contains('hidden')) {
+                if (!e.target.closest('#template-menu') && !e.target.closest('button[onclick="toggleTemplateMenu()"]')) {
+                    menu.classList.add('hidden');
+                }
+            }
+        });
+
+        // =========================================================================
+        // 8. INITIALIZATION
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            syncGlobalInputs();
+            populateInputs();
+            switchTab('simulator');
+        });
+    </script>
+</body>
+</html>
